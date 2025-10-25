@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Integração Nuvende - Sistema de Cobranças PIX</title>
+    <style>
+        /* Reset básico */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        /* Estilo do corpo */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        /* Container principal */
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Cabeçalho */
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #667eea;
+        }
+
+        h1 {
+            color: #333;
+            font-size: 28px;
+            margin-bottom: 5px;
+        }
+
+        /* Seções */
+        .secao {
+            display: none;
+            margin-top: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+
+        .secao.ativa {
+            display: block;
+        }
+
+        h2 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 22px;
+        }
+
+        /* Botões */
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-right: 10px;
+            margin-top: 10px;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #218838;
+        }
+
+        .btn-info {
+            background: #17a2b8;
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        /* Campos de formulário */
+        .campo {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #555;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        /* Mensagens */
+        .mensagem {
+            margin-top: 15px;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 14px;
+            display: none;
+        }
+
+        .mensagem.visivel {
+            display: block;
+        }
+
+        .sucesso {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .erro {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        /* Resultado */
+        .resultado-box {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border: 2px solid #667eea;
+        }
+
+        .qr-code {
+            background: #f0f0f0;
+            padding: 15px;
+            border-radius: 8px;
+            word-break: break-all;
+            font-family: monospace;
+            font-size: 12px;
+            margin-top: 10px;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+            margin-top: 5px;
+        }
+
+        .status-pendente {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-pago {
+            background: #d4edda;
+            color: #155724;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <h1>Sistema de Cobranças PIX</h1>
+            <p>Integração com API Nuvende</p>
+        </header>
+
+        <!-- Seção 1: Login -->
+        <section id="secao-login" class="secao ativa">
+            <h2>1. Autenticação</h2>
+            <p>Clique no botão abaixo para fazer login na API da Nuvende:</p>
+            <button onclick="fazerLogin()" class="btn btn-primary">Fazer Login</button>
+            <div id="mensagem-login" class="mensagem"></div>
+        </section>
+
+        <!-- Seção 2: Criar Cobrança -->
+        <section id="secao-cobranca" class="secao">
+            <h2>2. Criar Cobrança PIX</h2>
+            <form id="form-cobranca" onsubmit="criarCobranca(event)">
+                <div class="campo">
+                    <label for="valor">Valor (R$):</label>
+                    <input type="number" id="valor" step="0.01" min="0.01" placeholder="Ex: 10.50" required>
+                </div>
+                <div class="campo">
+                    <label for="descricao">Descrição:</label>
+                    <input type="text" id="descricao" placeholder="Ex: Pagamento de serviço" required>
+                </div>
+                <button type="submit" class="btn btn-success">Gerar Cobrança</button>
+            </form>
+            <div id="mensagem-cobranca" class="mensagem"></div>
+        </section>
+
+        <!-- Seção 3: Resultado -->
+        <section id="secao-resultado" class="secao">
+            <h2>3. Resultado da Cobrança</h2>
+            <div id="dados-cobranca" class="resultado-box"></div>
+            <button onclick="consultarStatus()" class="btn btn-info">Atualizar Status</button>
+            <button onclick="novaCobranca()" class="btn btn-secondary">Nova Cobrança</button>
+        </section>
+    </div>
+
+    <script>
+        // Variável global para armazenar o ID da cobrança atual
+        let cobrancaAtualId = null;
+
+        /**
+         * Faz login na API da Nuvende
+         */
+        async function fazerLogin() {
+            try {
+                mostrarMensagem('mensagem-login', 'Autenticando...', 'sucesso');
+
+                // Faz requisição para a rota de login
+                const resposta = await fetch('/api/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                const dados = await resposta.json();
+
+                if (dados.sucesso) {
+                    mostrarMensagem('mensagem-login', '✅ Login realizado com sucesso!', 'sucesso');
+                    setTimeout(() => trocarSecao('secao-cobranca'), 1000);
+                } else {
+                    mostrarMensagem('mensagem-login', '❌ ' + dados.mensagem, 'erro');
+                }
+            } catch (erro) {
+                console.error('Erro:', erro);
+                mostrarMensagem('mensagem-login', '❌ Erro ao fazer login', 'erro');
+            }
+        }
+
+        /**
+         * Cria uma nova cobrança PIX
+         */
+        async function criarCobranca(event) {
+            event.preventDefault();
+
+            try {
+                const valor = document.getElementById('valor').value;
+                const descricao = document.getElementById('descricao').value;
+
+                mostrarMensagem('mensagem-cobranca', 'Criando cobrança...', 'sucesso');
+
+                // Faz requisição para criar cobrança
+                const resposta = await fetch('/api/cobranca', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ valor, descricao })
+                });
+
+                const dados = await resposta.json();
+
+                if (dados.sucesso) {
+                    cobrancaAtualId = dados.dados.id;
+                    mostrarMensagem('mensagem-cobranca', '✅ Cobrança criada com sucesso!', 'sucesso');
+                    exibirResultado(dados.dados);
+                    setTimeout(() => trocarSecao('secao-resultado'), 1000);
+                } else {
+                    mostrarMensagem('mensagem-cobranca', '❌ ' + dados.mensagem, 'erro');
+                }
+            } catch (erro) {
+                console.error('Erro:', erro);
+                mostrarMensagem('mensagem-cobranca', '❌ Erro ao criar cobrança', 'erro');
+            }
+        }
+
+        /**
+         * Consulta o status da cobrança
+         */
+        async function consultarStatus() {
+            try {
+                if (!cobrancaAtualId) {
+                    alert('Nenhuma cobrança para consultar');
+                    return;
+                }
+
+                // Faz requisição para consultar status
+                const resposta = await fetch(`/api/cobranca/${cobrancaAtualId}`);
+                const dados = await resposta.json();
+
+                if (dados.sucesso) {
+                    exibirResultado(dados.dados);
+                } else {
+                    alert('❌ ' + dados.mensagem);
+                }
+            } catch (erro) {
+                console.error('Erro:', erro);
+                alert('❌ Erro ao consultar status');
+            }
+        }
+
+        /**
+         * Exibe os dados da cobrança na tela
+         */
+        function exibirResultado(dados) {
+            const divResultado = document.getElementById('dados-cobranca');
+            const statusClasse = dados.status === 'paid' ? 'status-pago' : 'status-pendente';
+            const statusTexto = dados.status === 'paid' ? 'PAGO' : 'PENDENTE';
+
+            divResultado.innerHTML = `
+                <h3>📋 Dados da Cobrança</h3>
+                <p><strong>ID:</strong> ${dados.id}</p>
+                <p><strong>Valor:</strong> R$ ${dados.amount ? dados.amount.toFixed(2) : '0.00'}</p>
+                <p><strong>Descrição:</strong> ${dados.description || 'Sem descrição'}</p>
+                <p><strong>Status:</strong> <span class="status-badge ${statusClasse}">${statusTexto}</span></p>
+                ${dados.qr_code ? `
+                    <h3 style="margin-top: 20px;">📱 QR Code PIX</h3>
+                    <div class="qr-code">${dados.qr_code}</div>
+                    <p style="margin-top: 10px; font-size: 13px; color: #666;">
+                        ℹ️ Copie o código acima e cole no seu aplicativo de pagamento PIX
+                    </p>
+                ` : ''}
+            `;
+        }
+
+        /**
+         * Volta para criar nova cobrança
+         */
+        function novaCobranca() {
+            document.getElementById('form-cobranca').reset();
+            document.getElementById('mensagem-cobranca').className = 'mensagem';
+            trocarSecao('secao-cobranca');
+        }
+
+        /**
+         * Mostra mensagem na tela
+         */
+        function mostrarMensagem(elementoId, texto, tipo) {
+            const elemento = document.getElementById(elementoId);
+            elemento.textContent = texto;
+            elemento.className = `mensagem visivel ${tipo}`;
+        }
+
+        /**
+         * Troca a seção visível
+         */
+        function trocarSecao(secaoId) {
+            document.querySelectorAll('.secao').forEach(secao => {
+                secao.classList.remove('ativa');
+            });
+            document.getElementById(secaoId).classList.add('ativa');
+        }
+    </script>
+</body>
+
+</html>
