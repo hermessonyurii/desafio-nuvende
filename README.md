@@ -24,64 +24,52 @@ Este projeto foi desenvolvido como parte do desafio técnico proposto pela **Dou
 ## 📁 Estrutura do Projeto
 
 desafio-nuvende/
-│
-├── src/
-│ ├── controllers/ # Controladores (lógica de rotas)
-│ │ └── cobrancaController.js
-│ ├── services/ # Serviços (integração com API)
-│ │ └── nuvendeService.js
-│ ├── views/ # Interface HTML
-│ │ └── index.html
-│ └── server.js # Servidor Express
-│
-├── tests/ # Testes automatizados
-│ └── nuvende.test.js
-├── .env # Variáveis de ambiente
-├── package.json # Dependências
-└── README.md # Este arquivo
+src/ controllers/ # Controladores (lógica de rotas) / cobrancaController.js
+services/ # Serviços (integração com API) / nuvendeService.js
+views/ # Interface HTML / index.html
+server.js # Servidor Express
 
-text
+tests/ # Testes automatizados / nuvende.test.js
+.env # Variáveis de ambiente
+package.json # Dependências
+README.md # Este arquivo
+
 
 ## 🚀 Como Executar
 
 1. **Clone o repositório:**
-git clone https://github.com/hermessonyurii/desafio-nuvende.git
+git clone https://github.com/hermessonyurii/desafio-nuvende.git<div>
 cd desafio-nuvende
 
-text
-
-2. **Instale as dependências:**
+2. **Instale as dependências:**<div>
 npm install
 
-text
 
-3. **Configure o arquivo `.env`:**
-API_URL=https://api-h.nuvende.com.br
-CLIENT_ID=de846a35-d51d-42c6-9ffe-b5a71a0685dd
-CLIENT_SECRET=teste2025
-CHAVE_PIX=59ba4ca7-e1d4-433f-8dbf-77e692434a69
-ACCOUNT_ID=d9c4e578-fd05-4de0-8543-fb32235114a5
+3. **Configure o arquivo `.env`:**<div>
+API_URL=https://api-h.nuvende.com.br<div>
+CLIENT_ID=de846a35-d51d-42c6-9ffe-b5a71a0685dd<div>
+CLIENT_SECRET=teste2025<div>
+CHAVE_PIX=59ba4ca7-e1d4-433f-8dbf-77e692434a69<div>
+ACCOUNT_ID=d9c4e578-fd05-4de0-8543-fb32235114a5<div>
 PORT=3000
 
-text
 
-4. **Inicie o servidor:**
+4. **Inicie o servidor:**<div>
 npm start
 
-text
 
-5. **Acesse no navegador:**
+
+5. **Acesse no navegador:**<div>
 http://localhost:3000
 
-text
 
 ## 🧪 Como Testar
 
-### Testes Automatizados:
+### Testes Automatizados:<div>
 
 npm test
 
-text
+
 
 ### Teste Manual:
 
@@ -142,9 +130,6 @@ O projeto segue a arquitetura em camadas conforme solicitado:
 - Validação de dados nas requisições
 - Tratamento de erros em todas as camadas
 - Suporte a certificados SSL/TLS
-
-## 👨🏻‍💻 Desenvolvido por
-
 **Hermesson Yuri**  
 [GitHub](https://github.com/hermessonyurii) | [LinkedIn](https://linkedin.com/in/hermesson-yuri) | [Site](https://hermessonyuri.com)
 
